@@ -1,0 +1,17 @@
+ADMIN_USER=admin
+ADMIN_SSH_KEY="ssh-ed25519 AAAA... you@laptop"
+SUDO_PASSWORD=yes
+
+APP_NAME=myapp
+APP_REPO=https://github.com/you/myapp.git
+APP_BRANCH=main
+APP_PACKAGES="python3-venv"
+APP_BUILD="python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+APP_START=".venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000"
+APP_PORT=8000
+
+DOMAIN=
+TLS_EMAIL=
+
+WG_ADDRESS=
+WG_PEERS=""
