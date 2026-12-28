@@ -33,5 +33,5 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
           for host in $HOSTS; do
             ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-              -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" "deploy@$host" "$GITHUB_SHA"
+              -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" "deploy@$host"
           done
