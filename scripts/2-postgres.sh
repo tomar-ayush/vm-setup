@@ -1,6 +1,6 @@
-#!/bin/bash
+sudo bash -c "$(cat <<'SCRIPT'
 set -euo pipefail
-[[ $EUID == 0 ]] || { echo "Run it with sudo." >&2; exit 1; }
+
 ip -4 addr show wg0 | grep -q "10.10.0.1/" || { echo "Run it only on VM1 (10.10.0.1)." >&2; exit 1; }
 
 SECRETS=/opt/tenders/secrets/postgres.env
@@ -36,3 +36,5 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm;
 EOF
 docker ps --filter name=postgres
 echo "Passwords are in $SECRETS"
+SCRIPT
+)"

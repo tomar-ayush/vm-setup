@@ -1,6 +1,5 @@
-#!/bin/bash
+sudo bash -c "$(cat <<'SCRIPT'
 set -euo pipefail
-[[ $EUID == 0 ]] || { echo "Run it with sudo." >&2; exit 1; }
 
 DIR=/opt/tenders/alloy
 install -d -m 755 $DIR
@@ -55,3 +54,5 @@ docker run -d --name alloy --network host --restart unless-stopped \
   run --server.http.listen-addr=127.0.0.1:12345 --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
 sleep 5
 docker ps --filter name=alloy
+SCRIPT
+)"

@@ -1,14 +1,45 @@
-#!/bin/bash
+sudo bash -c "$(cat <<'SCRIPT'
 set -euo pipefail
-[[ $EUID == 0 ]] || { echo "Run it with sudo." >&2; exit 1; }
+
 ip -4 addr show wg0 | grep -q "10.10.0.1/" || { echo "Run it only on VM1 (10.10.0.1)." >&2; exit 1; }
 
-HERE=$(cd "$(dirname "$0")" && pwd)
 DIR=/opt/tenders/monitoring
 source /opt/tenders/secrets/postgres.env
 install -d -m 750 $DIR
 rm -rf $DIR/provisioning
-cp -r "$HERE/provisioning" $DIR/provisioning
+mkdir -p $DIR/provisioning/datasources
+cat > $DIR/provisioning/datasources/loki.yaml <<'EOF'
+apiVersion: 1
+
+datasources:
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    isDefault: true
+EOF
+cat > $DIR/provisioning/datasources/postgres.yaml <<'EOF'
+apiVersion: 1
+
+datasources:
+  - name: Tenders DB
+    uid: tenderdb
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: grafana_ro
+    jsonData:
+      database: tenders
+      sslmode: disable
+      postgresVersion: 1700
+      timescaledb: false
+      maxOpenConns: 4
+    secureJsonData:
+      password: $GRAFANA_PG_PASSWORD
+EOF
+cp -r /home/*/vms/provisioning/. $DIR/provisioning/ 2>/dev/null || echo "No dashboards found in vms/provisioning; Grafana starts without them."
+find $DIR/provisioning -name '._*' -delete
 chmod -R a+rX $DIR/provisioning
 if [[ ! -f $DIR/.env ]]; then
   (umask 077; echo "GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 16)" > $DIR/.env)
@@ -105,6 +136,8 @@ volumes:
 EOF
 
 chmod 644 $DIR/loki.yaml
-docker compose --project-directory $DIR up -d
+docker compose --project-directory $DIR up -d --force-recreate
 docker compose --project-directory $DIR ps
 echo "The Grafana password is in $DIR/.env"
+SCRIPT
+)"

@@ -1,6 +1,5 @@
-#!/bin/bash
+sudo bash -c "$(cat <<'SCRIPT'
 set -euo pipefail
-[[ $EUID == 0 ]] || { echo "Run it with sudo." >&2; exit 1; }
 
 if ! command -v docker >/dev/null; then
   export DEBIAN_FRONTEND=noninteractive
@@ -39,3 +38,5 @@ ufw reload
 
 docker --version
 iptables -S DOCKER-USER
+SCRIPT
+)"
